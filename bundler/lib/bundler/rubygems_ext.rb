@@ -259,7 +259,7 @@ module Gem
     end
 
     def installation_missing?
-      !default_gem? && !File.directory?(full_gem_path)
+      !default_gem? && !File.directory?(full_gem_path) && (full_gem_path !~ %r{/rubygems-integration/})
     end
 
     def lock_name
