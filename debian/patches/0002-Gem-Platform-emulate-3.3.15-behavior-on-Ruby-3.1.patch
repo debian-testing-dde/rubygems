@@ -1,0 +1,27 @@
+From: Antonio Terceiro <terceiro@debian.org>
+Date: Fri, 13 Oct 2023 11:14:01 -0300
+Subject: Gem::Platform: emulate 3.3.15 behavior on Ruby 3.1
+
+rubygems 3.4 calls a Linux platform something like aarch64-linux-gnu,
+where 3.3 called it just aarch64-linux. Given all the existing native
+extensions for Ruby 3.1 in the Debian archive had been built
+using rubygems 3.3, let's keep the old behavior on Ruby 3.1 as to not
+immediately break all the existing extensions.
+---
+ lib/rubygems/platform.rb | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/lib/rubygems/platform.rb b/lib/rubygems/platform.rb
+index 450c214..0c12252 100644
+--- a/lib/rubygems/platform.rb
++++ b/lib/rubygems/platform.rb
+@@ -140,6 +140,9 @@ def initialize(arch)
+                       when /^(\w+_platform)(\d+)?/ then [$1,          $2]
+                       else ["unknown", nil]
+       end
++
++      # emulate behavior from 3.3.15 on ruby 3.1
++      @version = nil if (RUBY_VERSION < "3.2" && @os == "linux")
+     when Gem::Platform then
+       @cpu = arch.cpu
+       @os = arch.os
